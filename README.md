@@ -110,6 +110,12 @@ Open a PR within your fork. The PR description must include:
 
 ---
 
+## Observability
+
+The M11 instrumentation layer exposes three Prometheus metric families via the `/metrics` endpoint (mounted with `prometheus_client.make_asgi_app()`). **`requests_total`** is a Counter labelled by `path` and `status` (HTTP status code string), giving per-route request volume and error-rate breakdowns without unbounded cardinality. **`request_latency_seconds`** is a Histogram labelled by `path` using the default Prometheus latency buckets (0.005 s through 10 s plus +Inf); these buckets are well-suited to the typical sub-second FastAPI response times while still capturing the occasional slow `/rag/answer` cold-cache call (~8–15 s) in the +Inf bucket. **`inflight_requests`** is an unlabelled Gauge, incremented on request entry and decremented in a `finally` block, providing an instantaneous concurrency reading. To inspect the metrics, run `curl http://localhost:8000/metrics` and look for `# HELP` / `# TYPE` comment lines followed by sample lines; each `requests_total` line will show the path and status labels alongside the cumulative count.
+
+---
+
 ## License
 
 This repository is provided for educational use only. See [LICENSE](LICENSE) for terms.
